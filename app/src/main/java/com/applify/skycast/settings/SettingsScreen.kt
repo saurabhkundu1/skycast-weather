@@ -206,6 +206,10 @@ private fun SettingsList(
                         onValueChange = { apiKeyDraft = it },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                            autoCorrectEnabled = false
+                        ),
                         label = { Text(stringResource(R.string.settings_weather_api_key)) }
                     )
                 }

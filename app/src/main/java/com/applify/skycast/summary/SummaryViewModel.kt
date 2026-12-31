@@ -91,9 +91,15 @@ class SummaryViewModel(
         if (airQualityLocationId != locationId) _airQuality.value = null
         airQualityLocationId = locationId
         airQualityJob = viewModelScope.launch {
-            val reading = airQualityRepo.get(location)
-            if (placeRepo.getSelectedPlace()?.location?.coordinates?.id == locationId) {
-                _airQuality.value = reading
+            try {
+                val reading = airQualityRepo.get(location)
+                if (placeRepo.getSelectedPlace()?.location?.coordinates?.id == locationId) {
+                    _airQuality.value = reading
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Non-fatal AQ failure should not crash Summary
             }
         }
     }

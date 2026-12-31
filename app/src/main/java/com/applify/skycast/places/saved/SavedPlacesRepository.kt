@@ -71,7 +71,7 @@ class SavedPlacesRepository(private val root: File) {
                 admin2 = record.getStringOrNull("admin2"),
                 admin3 = record.getStringOrNull("admin3"),
                 admin4 = record.getStringOrNull("admin4"),
-                countryCode = record.getString("countryCode"),
+                countryCode = record.getStringOrNull("countryCode"),
                 countryName = record.getStringOrNull("countryName"),
                 location = Location(
                     timeZone = ZoneId.of(record.getString("timeZone")),
@@ -91,7 +91,7 @@ class SavedPlacesRepository(private val root: File) {
                 put("admin2", place.admin2 ?: JSONObject.NULL)
                 put("admin3", place.admin3 ?: JSONObject.NULL)
                 put("admin4", place.admin4 ?: JSONObject.NULL)
-                put("countryCode", place.countryCode)
+                put("countryCode", place.countryCode ?: JSONObject.NULL)
                 put("countryName", place.countryName ?: JSONObject.NULL)
                 put("timeZone", place.location.timeZone.id)
                 put("latitude", place.location.coordinates.latitude)

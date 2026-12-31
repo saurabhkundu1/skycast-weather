@@ -104,17 +104,28 @@ fun AppNavHost(theme: Theme, onThemeClick: (Theme) -> Unit) {
             )
         }
         composable("unexpected-error") {
-            UnexpectedErrorScreen(
-                cause = (unexpectedErrorState as UnexpectedErrorUiState.Ongoing).cause,
-                onGoHomeClick = {
-                    unexpectedErrorVM.consumeError()
+            val ongoing = unexpectedErrorState as? UnexpectedErrorUiState.Ongoing
+            if (ongoing == null) {
+                androidx.compose.runtime.LaunchedEffect(Unit) {
                     controller.navigate("summary") {
                         popUpTo(controller.graph.id) {
                             inclusive = true
                         }
                     }
                 }
-            )
+            } else {
+                UnexpectedErrorScreen(
+                    cause = ongoing.cause,
+                    onGoHomeClick = {
+                        unexpectedErrorVM.consumeError()
+                        controller.navigate("summary") {
+                            popUpTo(controller.graph.id) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
         }
     }
 }

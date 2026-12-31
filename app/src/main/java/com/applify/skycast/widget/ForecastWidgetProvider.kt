@@ -17,10 +17,12 @@ import com.applify.skycast.App
 import com.applify.skycast.MainActivity
 import com.applify.skycast.R
 import com.applify.skycast.forecast.parameters.condition.string
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -30,9 +32,23 @@ import kotlin.math.roundToInt
 class ForecastWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val pending = goAsync()
+        val activeIds = manager
+            .getAppWidgetIds(ComponentName(context, ForecastWidgetProvider::class.java))
+            .toSet()
+        val validIds = ids.filter { it in activeIds }
         scope.launch {
             try {
-                ids.forEach { update(context, manager, it) }
+                withTimeoutOrNull(8_000L) {
+                    validIds.forEach {
+                        try {
+                            update(context, manager, it)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // Isolate per-widget update failure
+                        }
+                    }
+                }
             } finally {
                 pending.finish()
             }

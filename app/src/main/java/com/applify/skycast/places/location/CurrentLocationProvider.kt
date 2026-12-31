@@ -52,7 +52,7 @@ class CurrentLocationProvider(
             return@withContext null
         }
 
-        val manager = context.getSystemService(LocationManager::class.java)
+        val manager = context.getSystemService(LocationManager::class.java) ?: return@withContext null
         val hasFineLocation = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -73,6 +73,8 @@ class CurrentLocationProvider(
                 getSingleUpdate(manager, provider)
             }
         } catch (_: SecurityException) {
+            null
+        } catch (_: IllegalArgumentException) {
             null
         } ?: return@withContext null
 
@@ -129,7 +131,10 @@ class CurrentLocationProvider(
                 @Deprecated("Deprecated in Android API")
                 override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
                 override fun onProviderEnabled(provider: String) = Unit
-                override fun onProviderDisabled(provider: String) = Unit
+                override fun onProviderDisabled(provider: String) {
+                    runCatching { manager.removeUpdates(this) }
+                    if (continuation.isActive) continuation.resume(null)
+                }
             }
             continuation.invokeOnCancellation { manager.removeUpdates(listener) }
             manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())

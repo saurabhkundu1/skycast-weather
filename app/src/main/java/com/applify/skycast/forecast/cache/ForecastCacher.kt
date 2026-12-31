@@ -19,12 +19,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.concurrent.ConcurrentHashMap
 
 class ForecastCacher(
     private val root: File,
     private val appVersionName: String,
 ) {
-    private val coordsToData = mutableMapOf<Pair<Coordinates, String>, Forecast?>()
+    private val coordsToData = ConcurrentHashMap<Pair<Coordinates, String>, Forecast>()
 
     suspend fun get(coords: Coordinates, source: String = OPEN_METEO_SOURCE): Forecast? {
         val cacheKey = coords to source
@@ -43,7 +47,29 @@ class ForecastCacher(
         val file = findForecastFile(coords, source) ?: File(getDir(), "${coords.id}.$source")
         val jsonString = forecastToJsonString(data)
         withContext(Dispatchers.IO) {
-            file.writeText(jsonString)
+            val parent = file.parentFile
+            if (parent != null && !parent.exists()) parent.mkdirs()
+            val tempFile = File(parent, "${file.name}.tmp")
+            try {
+                tempFile.writeText(jsonString, Charsets.UTF_8)
+                try {
+                    Files.move(
+                        tempFile.toPath(),
+                        file.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING
+                    )
+                } catch (_: AtomicMoveNotSupportedException) {
+                    Files.move(
+                        tempFile.toPath(),
+                        file.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING
+                    )
+                }
+            } catch (e: Exception) {
+                runCatching { tempFile.delete() }
+                throw e
+            }
         }
         coordsToData[coords to source] = data
     }
@@ -63,17 +89,20 @@ class ForecastCacher(
                 ?: if (source == OPEN_METEO_SOURCE) File(directory, coords.id).takeIf { it.exists() } else null
         }
 
-    private suspend fun fileToForecast(file: File): Forecast? {
+    private suspend fun fileToForecast(file: File): Forecast? = try {
         val json = JSONObject(
             withContext(Dispatchers.IO) {
-                file.readText()
+                file.readText(Charsets.UTF_8)
             }
         )
-        return if (json.getStringOrNull(CacheJsonSerialNames.APP_VERSION_NAME) == null) {
+        if (json.getStringOrNull(CacheJsonSerialNames.APP_VERSION_NAME) == null) {
             null
         } else {
             convertCacheJsonToForecast(json)
         }
+    } catch (_: Exception) {
+        withContext(Dispatchers.IO) { runCatching { file.delete() } }
+        null
     }
 
     private suspend fun forecastToJsonString(data: Forecast): String =

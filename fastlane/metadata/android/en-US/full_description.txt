@@ -1,11 +1,11 @@
-Bura transforms and visualizes weather data from Open-Meteo.com to give you essential weather information at a glance, while allowing you to dive deeper with graphs.
+Skycast transforms and visualizes weather data from Open-Meteo.com to give you essential weather information at a glance, while allowing you to dive deeper with graphs.
 
 Other features include:
 
-* Works offline
+* Works offline with cached forecasts
 * Uses mobile data sparingly
-* Does not require an API key
-* Does not access your location
+* Does not require an API key (optional WeatherAPI.com key supported)
+* Optional coarse location access used only when granted to fetch local forecasts (coordinates and search queries sent over HTTPS to Open-Meteo, system Geocoder, and optional WeatherAPI.com)
 * Material Design 3 / Material You
 * Dark and light theme
 * Customizable measurement units

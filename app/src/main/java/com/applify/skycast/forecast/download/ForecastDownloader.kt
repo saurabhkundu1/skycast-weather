@@ -20,13 +20,18 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
 import javax.net.ssl.HttpsURLConnection
 
 class ForecastDownloader(private val userAgent: String) {
     suspend fun get(location: Location): Forecast? =
         downloadForecastJson(location)?.let {
-            convertDownloadJsonToForecast(it, location.timeZone)
+            try {
+                convertDownloadJsonToForecast(it, location.timeZone)
+            } catch (_: Exception) {
+                null
+            }
         }
 
     private suspend fun downloadForecastJson(location: Location): JSONObject? =
@@ -61,7 +66,7 @@ class ForecastDownloader(private val userAgent: String) {
                 "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,weather_code,pressure_msl,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day" +
                 "&daily=sunrise,sunset" +
                 "&wind_speed_unit=ms" +
-                "&timezone=${location.timeZone.id}" +
+                "&timezone=${URLEncoder.encode(location.timeZone.id, Charsets.UTF_8.name())}" +
                 "&timeformat=unixtime" +
                 "&past_days=1"
 

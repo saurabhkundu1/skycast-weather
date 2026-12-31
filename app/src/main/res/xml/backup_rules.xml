@@ -1,23 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright 2024 David Takač
-  ~
-  ~ This file is part of Skycast.
-  ~
-  ~ Skycast is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-  ~
-  ~ Skycast is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-  ~
-  ~ You should have received a copy of the GNU General Public License along with Skycast. If not, see <https://www.gnu.org/licenses/>.
-  -->
-
-<!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
+<?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <include domain="file" path="."/>
-    <include domain="sharedpref" path="."/>
+    <exclude domain="file" path="forecasts/" />
+    <exclude domain="file" path="places/" />
+    <exclude domain="sharedpref" path="skycast_air_quality.xml" />
+    <exclude domain="sharedpref" path="com.applify.skycast_preferences.xml" />
 </full-backup-content>

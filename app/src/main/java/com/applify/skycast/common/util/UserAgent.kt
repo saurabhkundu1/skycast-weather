@@ -21,7 +21,7 @@ fun getAppVersionName(context: Context): String =
     context.packageManager.getPackageInfo(
         getPackageName(context),
         0
-    ).versionName!!
+    ).versionName ?: "unknown"
 
 fun getUserAgent(context: Context): String =
     "Skycast/${getPackageName(context)}/${getAppVersionName(context)} (https://github.com/saurabhkundu1/skycast-weather)"

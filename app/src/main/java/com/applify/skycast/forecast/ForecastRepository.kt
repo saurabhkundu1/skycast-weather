@@ -22,6 +22,7 @@ import com.applify.skycast.forecast.units.Units
 import com.applify.skycast.places.Location
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import java.time.Duration
 import java.time.Instant
 import java.security.MessageDigest
@@ -34,14 +35,14 @@ class ForecastRepository(
     private val weatherProviderRepository: WeatherProviderRepository,
     private val weatherApiDownloader: WeatherApiDownloader
 ) {
-    private val coordsToMutex = mutableMapOf<Coordinates, Mutex>()
+    private val coordsToMutex = ConcurrentHashMap<Coordinates, Mutex>()
 
     suspend fun get(
         location: Location,
         units: Units,
         updateFrequency: UpdateFrequency = UpdateFrequency.App
     ): Forecast? =
-        coordsToMutex.getOrPut(location.coordinates, defaultValue = { Mutex() }).withLock {
+        coordsToMutex.computeIfAbsent(location.coordinates) { Mutex() }.withLock {
             val provider = weatherProviderRepository.getProvider()
             val apiKey = if (provider == WeatherProvider.WeatherApi) weatherProviderRepository.getWeatherApiKey() else null
             val source = when (provider) {

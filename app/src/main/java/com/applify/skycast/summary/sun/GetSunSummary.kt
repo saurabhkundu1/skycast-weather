@@ -44,7 +44,7 @@ private fun outOfSight(
 ): SunSummary? {
     val nowInstant = now.toInstant()
     val futureDesc = condPeriod.periodFrom(nowInstant) ?: return null
-    val isDayNow = futureDesc[nowInstant]!!.condition.isDay
+    val isDayNow = futureDesc[nowInstant]?.condition?.isDay ?: return null
     val lastMoment = futureDesc.last().timeZdt
     val duration = Duration.between(now, lastMoment).plusHours(1)
     return if (isDayNow) {
@@ -60,19 +60,20 @@ private fun sunrise(
     firstSun: SunMoment
 ): Sunrise {
     val sunrise = firstSun.timeZdt
-    return if (ChronoUnit.HOURS.between(now, sunrise) >= LATER_HOUR_THRESH) {
+    val nextSun = futureSun.getOrNull(1)
+    return if (ChronoUnit.HOURS.between(now, sunrise) >= LATER_HOUR_THRESH || nextSun == null) {
         Sunrise.Later(sunrise.toLocalDateTime())
     } else {
-        val sunset = futureSun[1].timeZdt
+        val sunset = nextSun.timeZdt
         if (ChronoUnit.HOURS.between(now, sunset) < LATER_HOUR_THRESH) {
             Sunrise.WithSunsetSoon(
                 time = sunrise.toLocalTime(),
-                sunset = futureSun[1].timeZdt.toLocalTime()
+                sunset = sunset.toLocalTime()
             )
         } else {
             Sunrise.WithSunsetLater(
                 time = sunrise.toLocalTime(),
-                sunset = futureSun[1].timeZdt.toLocalDateTime()
+                sunset = sunset.toLocalDateTime()
             )
         }
     }
@@ -84,19 +85,20 @@ private fun sunset(
     firstSun: SunMoment
 ): Sunset {
     val sunset = firstSun.timeZdt
-    return if (ChronoUnit.HOURS.between(now, sunset) >= LATER_HOUR_THRESH) {
+    val nextSun = futureSun.getOrNull(1)
+    return if (ChronoUnit.HOURS.between(now, sunset) >= LATER_HOUR_THRESH || nextSun == null) {
         Sunset.Later(sunset.toLocalDateTime())
     } else {
-        val sunrise = futureSun[1].timeZdt
+        val sunrise = nextSun.timeZdt
         if (ChronoUnit.HOURS.between(now, sunrise) < LATER_HOUR_THRESH) {
             Sunset.WithSunriseSoon(
                 time = firstSun.timeZdt.toLocalTime(),
-                sunrise = futureSun[1].timeZdt.toLocalTime()
+                sunrise = sunrise.toLocalTime()
             )
         } else {
             Sunset.WithSunriseLater(
                 time = firstSun.timeZdt.toLocalTime(),
-                sunrise = futureSun[1].timeZdt.toLocalDateTime()
+                sunrise = sunrise.toLocalDateTime()
             )
         }
     }

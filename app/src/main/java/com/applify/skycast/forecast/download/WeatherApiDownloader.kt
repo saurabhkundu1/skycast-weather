@@ -120,8 +120,9 @@ class WeatherApiDownloader(private val userAgent: String) {
                 feels += TemperatureMoment(time, Temperature(hour.getDouble("feelslike_c"), Temperature.Unit.DegreesCelsius))
                 dewPoints += TemperatureMoment(time, Temperature(hour.getDouble("dewpoint_c"), Temperature.Unit.DegreesCelsius))
                 pops += PopMoment(time, Pop(maxOf(hour.optDouble("chance_of_rain", 0.0), hour.optDouble("chance_of_snow", 0.0))))
-                val rain = hour.optDouble("rain_mm", 0.0)
                 val snow = hour.optDouble("snow_cm", 0.0)
+                val precipMm = hour.optDouble("precip_mm", 0.0)
+                val rain = (precipMm - snow).coerceAtLeast(0.0)
                 precipitations += PrecipitationMoment(
                     time,
                     MixedPrecipitation(
@@ -197,7 +198,6 @@ class WeatherApiDownloader(private val userAgent: String) {
         1255 -> 85
         1258 -> 86
         1243 -> 81
-        1246 -> 82
         1249, 1252 -> 80
         else -> 3
     }

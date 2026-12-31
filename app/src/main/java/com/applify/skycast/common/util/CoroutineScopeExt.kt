@@ -13,6 +13,7 @@
 package com.applify.skycast.common.util
 
 import com.applify.skycast.unexpectederror.UnexpectedErrorSetter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -31,6 +32,8 @@ fun CoroutineScope.launchCatching(
     ) {
         try {
             block()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             unexpectedErrorSetter.set(e)
         }

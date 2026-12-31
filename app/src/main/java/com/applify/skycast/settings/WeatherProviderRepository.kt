@@ -24,16 +24,24 @@ class WeatherProviderRepository(
         prefs.edit { putString(PROVIDER_KEY, provider.name) }
     }
 
-    fun hasWeatherApiKey(): Boolean = prefs.contains(ENCRYPTED_KEY)
+    fun hasWeatherApiKey(): Boolean = getWeatherApiKey() != null
 
-    fun getWeatherApiKey(): String? = runCatching {
-        val iv = Base64.decode(prefs.getString(IV_KEY, null), Base64.NO_WRAP)
-        val encrypted = Base64.decode(prefs.getString(ENCRYPTED_KEY, null), Base64.NO_WRAP)
-        Cipher.getInstance(TRANSFORMATION).run {
-            init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(128, iv))
-            String(doFinal(encrypted), Charsets.UTF_8)
+    fun getWeatherApiKey(): String? {
+        if (!prefs.contains(ENCRYPTED_KEY)) return null
+        return try {
+            val ivStr = prefs.getString(IV_KEY, null) ?: run { clearWeatherApiKey(); return null }
+            val ctStr = prefs.getString(ENCRYPTED_KEY, null) ?: run { clearWeatherApiKey(); return null }
+            val iv = Base64.decode(ivStr, Base64.NO_WRAP)
+            val encrypted = Base64.decode(ctStr, Base64.NO_WRAP)
+            Cipher.getInstance(TRANSFORMATION).run {
+                init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(128, iv))
+                String(doFinal(encrypted), Charsets.UTF_8)
+            }
+        } catch (_: Exception) {
+            clearWeatherApiKey()
+            null
         }
-    }.getOrNull()
+    }
 
     fun saveWeatherApiKey(value: String) {
         if (value.isBlank()) {

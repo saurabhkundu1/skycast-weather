@@ -18,7 +18,7 @@ import android.net.NetworkCapabilities
 
 class InternetChecker(private val context: Context) {
     fun hasInternet(): Boolean {
-        val connMan = context.getSystemService(ConnectivityManager::class.java)
+        val connMan = context.getSystemService(ConnectivityManager::class.java) ?: return false
         val network = connMan.activeNetwork ?: return false
         val caps = connMan.getNetworkCapabilities(network) ?: return false
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)

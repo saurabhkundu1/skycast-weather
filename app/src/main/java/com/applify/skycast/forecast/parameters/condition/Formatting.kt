@@ -70,7 +70,7 @@ fun Condition.image(context: Context, appIcons: AppIcons): Int =
         96, 99 // Thunderstorm with light and heavy hail
         -> appIcons.thunderstormWithHail
 
-        else -> throw IllegalStateException("Unknown WMO Code: $wmoCode.")
+        else -> appIcons.overcast
     }
 
 fun Condition.string(context: Context): String = context.getString(
@@ -103,7 +103,7 @@ fun Condition.string(context: Context): String = context.getString(
         95 -> R.string.wmo_95
         96 -> R.string.wmo_96
         99 -> R.string.wmo_99
-        else -> throw IllegalStateException("Unknown WMO Code: $wmoCode.")
+        else -> R.string.wmo_3
     }
 )
 
